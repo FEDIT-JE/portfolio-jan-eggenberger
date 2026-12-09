@@ -8,8 +8,8 @@ import { projects } from "@/lib/data";
 import { SectionHeading } from "./SectionHeading";
 
 /**
- * Desktop: the section pins and vertical scroll drives the cards sideways.
- * Touch / small screens / reduced motion: a native swipeable snap carousel.
+ * The section pins and vertical scroll drives the cards sideways, on every
+ * screen size. With reduced motion it is a native swipeable snap carousel.
  */
 export function ProjectsSection() {
   const { t } = useTranslation();
@@ -19,7 +19,7 @@ export function ProjectsSection() {
   const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference) and (hover: hover)");
+    const mq = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const apply = () => setPinned(mq.matches);
     apply();
     mq.addEventListener("change", apply);
@@ -39,31 +39,46 @@ export function ProjectsSection() {
 
     let distance = 0;
     let raf = 0;
+    let current = -1;
+    let width = 0;
 
-    const measure = () => {
-      distance = Math.max(0, track.scrollWidth - window.innerWidth);
-      section.style.height = `${window.innerHeight + distance}px`;
-      update();
+    const target = () => {
+      const top = section.getBoundingClientRect().top;
+      return distance > 0 ? Math.min(1, Math.max(0, -top / distance)) : 0;
     };
+    // Ease towards the scroll position instead of jumping to it
     const update = () => {
       raf = 0;
-      const top = section.getBoundingClientRect().top;
-      const progress = distance > 0 ? Math.min(1, Math.max(0, -top / distance)) : 0;
-      track.style.transform = `translate3d(${(-progress * distance).toFixed(1)}px,0,0)`;
-      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
+      const goal = target();
+      current = current < 0 ? goal : current + (goal - current) * 0.14;
+      if (Math.abs(goal - current) < 0.0005) current = goal;
+      track.style.transform = `translate3d(${(-current * distance).toFixed(2)}px,0,0)`;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${current.toFixed(4)})`;
+      if (current !== goal) raf = requestAnimationFrame(update);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      width = window.innerWidth;
+      distance = Math.max(0, track.scrollWidth - width);
+      // svh keeps the height stable while mobile browser bars slide in and out
+      section.style.height = `calc(100svh + ${distance}px)`;
+      current = -1;
+      onScroll();
+    };
+    const onResize = () => {
+      if (window.innerWidth !== width) measure();
     };
 
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(track);
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
@@ -71,7 +86,7 @@ export function ProjectsSection() {
 
   return (
     <section id="work" ref={sectionRef} className="relative">
-      <div className={pinned ? "sticky top-0 flex h-screen flex-col justify-center overflow-hidden" : "py-20 sm:py-28"}>
+      <div className={pinned ? "sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden pt-16 lg:pt-0" : "py-20 sm:py-28"}>
         <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-8 px-5 sm:px-8 lg:px-10">
           <SectionHeading
             index="01"
@@ -81,7 +96,7 @@ export function ProjectsSection() {
             intro={pinned ? undefined : t.projects.intro}
           />
           {pinned ? (
-            <div className="hidden w-56 shrink-0 pb-3 lg:block">
+            <div className="hidden w-56 shrink-0 pb-3 lg:block" data-bar>
               <div className="h-px w-full bg-cream/15">
                 <div ref={barRef} className="h-px origin-left scale-x-0 bg-accent" />
               </div>
@@ -100,13 +115,13 @@ export function ProjectsSection() {
         <div
           className={
             pinned
-              ? "mt-10"
+              ? "mt-7 sm:mt-10"
               : "no-scrollbar mt-10 snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-px-5 sm:scroll-px-8"
           }
         >
           <div
             ref={trackRef}
-            className={`flex w-max gap-5 px-5 sm:gap-7 sm:px-8 ${pinned ? "will-change-transform lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:pr-[12vw]" : "lg:px-10"}`}
+            className={`flex w-max gap-5 px-5 sm:gap-7 sm:px-8 ${pinned ? "will-change-transform lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] pr-[10vw] lg:pr-[12vw]" : "lg:px-10"}`}
           >
             {projects.map((p, i) => {
               const c = t.workPages[p.slug];
@@ -115,7 +130,7 @@ export function ProjectsSection() {
                   key={p.slug}
                   href={`/work/${p.slug}`}
                   aria-label={`${p.title}: ${t.projects.viewProject}`}
-                  className={`group relative flex shrink-0 snap-start flex-col ${pinned ? "" : ""} w-[84vw] max-w-[26rem] sm:w-[26rem] sm:max-w-none lg:w-[clamp(24rem,56vh,34rem)]`}
+                  className={`group relative flex shrink-0 snap-start flex-col ${pinned ? "" : ""} w-[78vw] max-w-[26rem] sm:w-[26rem] sm:max-w-none lg:w-[clamp(24rem,56vh,34rem)]`}
                 >
                   <div className="relative aspect-[13/9] overflow-hidden rounded-2xl bg-panel ring-1 ring-cream/10 transition-shadow duration-500 group-hover:ring-accent/50 sm:rounded-3xl">
                     <Image

@@ -31,9 +31,22 @@ export function ScrollFX() {
     const mo = new MutationObserver(observe);
     mo.observe(document.body, { childList: true, subtree: true });
 
+    // Every scroll-driven value eases towards its target, so wheel steps and
+    // touch flicks read as one continuous movement.
+    const EASE = 0.12;
+    const state = new WeakMap<HTMLElement, number>();
+    const ease = (el: HTMLElement, goal: number, eps: number) => {
+      const prev = state.get(el);
+      let next = prev === undefined ? goal : prev + (goal - prev) * EASE;
+      if (Math.abs(goal - next) < eps) next = goal;
+      state.set(el, next);
+      return next;
+    };
+
     let raf = 0;
     const update = () => {
       raf = 0;
+      let moving = false;
       const vh = window.innerHeight;
       const doc = document.documentElement;
       const max = doc.scrollHeight - vh;
@@ -43,17 +56,22 @@ export function ScrollFX() {
       if (reduce) return;
       const hero = document.querySelector<HTMLElement>("[data-hero]");
       if (hero) {
-        const hp = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
-        hero.style.setProperty("--hp", hp.toFixed(3));
+        const goal = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
+        const hp = ease(hero, goal, 0.0005);
+        if (hp !== goal) moving = true;
+        hero.style.setProperty("--hp", hp.toFixed(4));
       }
       document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
         const speed = parseFloat(el.dataset.parallax || "0");
         const host = (el.closest("[data-parallax-host]") as HTMLElement | null) ?? el.parentElement ?? el;
         const rect = host.getBoundingClientRect();
         if (rect.bottom < -200 || rect.top > vh + 200) return;
-        const center = rect.top + rect.height / 2 - vh / 2;
-        el.style.setProperty("--py", `${(-center * speed).toFixed(1)}px`);
+        const goal = -(rect.top + rect.height / 2 - vh / 2) * speed;
+        const py = ease(el, goal, 0.05);
+        if (py !== goal) moving = true;
+        el.style.setProperty("--py", `${py.toFixed(2)}px`);
       });
+      if (moving) raf = requestAnimationFrame(update);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
