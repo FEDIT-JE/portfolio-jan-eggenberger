@@ -6,7 +6,7 @@ import { useTranslation } from "@/lib/LanguageContext";
 import { social } from "@/lib/data";
 
 /** Typographic wordmark, set in the same condensed cut as the headlines. */
-export function Wordmark({ className = "text-[1.4rem]" }: { className?: string }) {
+export function Wordmark({ className = "text-[1.5rem] md:text-[1.65rem]" }: { className?: string }) {
   return (
     <span className={`display whitespace-nowrap uppercase leading-none ${className}`}>
       <span className="text-cream">Jan</span> <span className="text-cream/45">Eggenberger</span>
@@ -83,11 +83,11 @@ export function Navbar() {
       >
         <nav
           aria-label="Main"
-          className={`flex h-12 w-full items-center justify-between gap-1 rounded-full border border-cream/10 pl-5 pr-1.5 backdrop-blur-xl transition-colors duration-500 md:w-auto md:justify-start md:gap-2 ${
+          className={`flex h-14 w-full items-center justify-between gap-1 rounded-full border border-cream/10 pl-6 pr-2 backdrop-blur-xl transition-colors duration-500 md:h-16 md:w-auto md:justify-start md:gap-3 md:pl-8 md:pr-2.5 ${
             scrolled || menuOpen ? "bg-ink/80 shadow-[0_10px_40px_rgba(0,0,0,0.5)]" : "bg-ink/45"
           }`}
         >
-          <Link href="/" aria-label="Jan Eggenberger" className="flex h-full items-center md:pr-3" onClick={() => setMenuOpen(false)}>
+          <Link href="/" aria-label="Jan Eggenberger" className="flex h-full items-center md:pr-5" onClick={() => setMenuOpen(false)}>
             <Wordmark />
           </Link>
 
@@ -97,7 +97,7 @@ export function Navbar() {
                 <Link
                   href={link.href}
                   aria-current={active === link.id ? "true" : undefined}
-                  className={`block rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 hover:text-cream ${
+                  className={`block rounded-full px-4 py-2.5 text-sm transition-colors duration-200 hover:text-cream ${
                     active === link.id ? "bg-cream/10 text-cream" : "text-cream/60"
                   }`}
                 >
@@ -107,17 +107,17 @@ export function Navbar() {
             ))}
           </ul>
 
-          <div className="flex items-center gap-1 md:ml-1 md:border-l md:border-cream/10 md:pl-2">
+          <div className="flex items-center gap-1 md:ml-2 md:gap-2 md:border-l md:border-cream/10 md:pl-4">
             <button
               onClick={toggleLocale}
               aria-label={t.nav.switchTo}
-              className="hidden h-9 rounded-full px-3 text-xs font-medium text-cream/60 transition-colors hover:text-cream md:block"
+              className="hidden h-11 rounded-full px-3.5 text-[13px] font-medium text-cream/60 transition-colors hover:text-cream md:block"
             >
               {locale === "de" ? "EN" : "DE"}
             </button>
             <Link
               href="/resume"
-              className="hidden h-9 items-center rounded-full bg-cream px-4 text-[13px] font-medium text-ink transition-colors hover:bg-accent md:inline-flex"
+              className="hidden h-11 items-center rounded-full bg-cream px-6 text-sm font-medium text-ink transition-colors hover:bg-accent md:inline-flex"
             >
               {t.nav.resume}
             </Link>
@@ -125,7 +125,7 @@ export function Navbar() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={t.nav.menu}
               aria-expanded={menuOpen}
-              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full bg-cream/10 md:hidden"
+              className="flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full bg-cream/10 md:hidden"
             >
               <span className={`block h-px w-4 bg-cream transition-transform duration-300 ${menuOpen ? "translate-y-[3px] rotate-45" : ""}`} />
               <span className={`block h-px w-4 bg-cream transition-transform duration-300 ${menuOpen ? "-translate-y-[3px] -rotate-45" : ""}`} />
