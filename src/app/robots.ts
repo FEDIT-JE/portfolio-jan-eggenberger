@@ -1,13 +1,10 @@
-export default function robots() {
+import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/data";
+
+export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: [],
-      },
-    ],
-    sitemap: "https://jan-eggenberger.com/sitemap.xml",
-    host: "https://jan-eggenberger.com",
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/"] }],
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

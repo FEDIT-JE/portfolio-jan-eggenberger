@@ -4,181 +4,164 @@ import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { Container } from "./Container";
 import { useTranslation } from "@/lib/LanguageContext";
+import { projects, type ProjectSlug } from "@/lib/data";
 
-export type ProjectDetailProps = {
-  slug: "ha-meira" | "cvolution" | "helvetibill";
-  label: string;
-  title: string;
-  tags: string[];
-  href?: string;
-  coverImage: string;
-  role: string;
-  year: string;
-  highlights: {
-    value: string;
-    label: string;
-  }[];
-  images?: string[];
-};
-
-export function ProjectDetail({
-  slug,
-  label,
-  title,
-  tags,
-  href,
-  coverImage,
-  role,
-  year,
-  highlights,
-  images = [],
-}: ProjectDetailProps) {
+export function ProjectDetail({ slug }: { slug: ProjectSlug }) {
   const { t } = useTranslation();
   const ui = t.projectDetail;
-  const content = t.workPages[slug];
+  const index = projects.findIndex((p) => p.slug === slug);
+  const project = projects[index];
+  const next = projects[(index + 1) % projects.length];
+  const c = t.workPages[slug];
+
+  const meta = [
+    { label: ui.role, value: c.role },
+    { label: ui.year, value: project.year },
+    { label: ui.status, value: c.status },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#0B0F1A] text-white overflow-x-hidden">
+    <div className="min-h-screen bg-ink text-cream">
       <Navbar />
-      <main className="pt-28">
-
+      <main>
         {/* Header */}
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 pt-12 pb-16">
-          <Link
-            href="/#work"
-            className="reveal inline-flex items-center gap-2 text-sm text-white/35 hover:text-white/70 transition-colors mb-12"
-          >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-              <path d="M11.5 7H2.5M6.5 3L2.5 7L6.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {ui.allProjects}
-          </Link>
+        <section className="relative overflow-hidden pt-28 sm:pt-36">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-[70vh]"
+            style={{ background: "radial-gradient(55% 50% at 50% 0%, rgba(255,122,48,0.14) 0%, transparent 70%)" }}
+          />
+          <Container className="relative">
+            <Link href="/#work" className="eyebrow inline-flex items-center gap-2 text-cream/45 transition-colors hover:text-accent">
+              <span aria-hidden>←</span> {ui.allProjects}
+            </Link>
 
-          <div className="grid lg:grid-cols-[1fr_280px] gap-16 items-start">
-            <div>
-              <p className="reveal text-xs font-medium tracking-widest uppercase text-[#4F8EF7]/70 mb-4">
-                {label}
-              </p>
-              <h1
-                className="reveal reveal-delay-1 font-bold tracking-tight text-white/95 mb-6"
-                style={{ fontSize: "clamp(2.2rem, 5vw, 3.75rem)", lineHeight: 1.06, letterSpacing: "-0.03em" }}
+            <div className="mt-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-3xl">
+                <p className="eyebrow flex items-center gap-3 text-cream/45">
+                  <span className="text-accent">{String(index + 1).padStart(2, "0")}</span>
+                  {c.label}
+                </p>
+                <h1
+                  className="display mt-5 uppercase text-cream"
+                  style={{ fontSize: "clamp(3.6rem, 15vw, 10rem)" }}
+                >
+                  {project.title}
+                </h1>
+                <p className="serif-italic mt-6 max-w-2xl text-2xl leading-snug text-cream/75 sm:text-3xl">
+                  {c.tagline}
+                </p>
+              </div>
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 w-fit shrink-0 items-center rounded-full bg-cream px-7 text-sm font-medium text-ink transition-colors duration-300 hover:bg-accent"
               >
-                {title}
-              </h1>
-              <p className="reveal reveal-delay-2 text-lg text-white/45 leading-relaxed max-w-xl mb-8">
-                {content.tagline}
-              </p>
-              <div className="reveal reveal-delay-3 flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <span key={tag} className="px-3 py-1 text-xs rounded-full bg-white/[0.04] border border-white/[0.08] text-white/50">
-                    {tag}
-                  </span>
-                ))}
+                {project.domain} ↗
+              </a>
+            </div>
+          </Container>
+
+          {/* Cover */}
+          <Container className="relative mt-12 sm:mt-16">
+            <div data-parallax-host className="reveal-clip relative aspect-[13/8] overflow-hidden rounded-2xl ring-1 ring-cream/10 sm:rounded-[2rem]">
+              <div data-parallax="0.05" className="absolute -inset-y-[6%] inset-x-0">
+                <Image
+                  src={project.image}
+                  alt={`${project.title} – ${c.label}`}
+                  fill
+                  priority
+                  quality={90}
+                  sizes="(max-width: 1280px) 100vw, 1200px"
+                  className="object-cover object-top"
+                />
               </div>
             </div>
-
-            {/* Meta card */}
-            <div className="reveal reveal-delay-2 space-y-6 pt-2">
-              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6 space-y-5">
-                <div>
-                  <p className="text-[10px] uppercase tracking-widest text-white/25 mb-1">{ui.role}</p>
-                  <p className="text-sm text-white/70">{role}</p>
-                </div>
-                <div className="border-t border-white/[0.06]" />
-                <div>
-                  <p className="text-[10px] uppercase tracking-widest text-white/25 mb-1">{ui.year}</p>
-                  <p className="text-sm text-white/70">{year}</p>
-                </div>
-                {href && (
-                  <>
-                    <div className="border-t border-white/[0.06]" />
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm text-[#4F8EF7]/80 hover:text-[#4F8EF7] transition-colors"
-                    >
-                      {ui.visitSite}
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
-                        <path d="M2 10L10 2M10 2H4.5M10 2V7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </a>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Cover image */}
-        <div className="reveal max-w-6xl mx-auto px-6 lg:px-8 mb-24">
-          <div className="relative rounded-2xl aspect-[15/9]">
-            <Image src={coverImage} alt={title} fill priority className="object-cover" sizes="(max-width: 1280px) 100vw, 1152px" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F1A]/30 via-transparent to-transparent" />
-          </div>
-        </div>
+          </Container>
+        </section>
 
         {/* Highlights */}
-        {highlights.length > 0 && (
-          <div className="border-y border-white/[0.05] mb-24">
-            <div className="max-w-6xl mx-auto px-6 lg:px-8">
-              <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/[0.05]">
-                {highlights.map((h, i) => (
-                  <div key={h.label} className={`reveal reveal-delay-${i + 1} py-10 px-8 first:pl-0 last:pr-0`}>
-                    <p className="text-2xl font-bold text-white/90 mb-1">{h.value}</p>
-                    <p className="text-xs text-white/35 tracking-wide">{h.label}</p>
-                  </div>
-                ))}
+        <Container className="mt-14 sm:mt-20">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-cream/10 bg-cream/10 lg:grid-cols-4">
+            {c.highlights.map((h, i) => (
+              <div key={h.label} className={`bg-ink p-6 sm:p-8`}>
+                <dd className="display text-accent" style={{ fontSize: "clamp(2.2rem, 7vw, 3.6rem)" }}>{h.value}</dd>
+                <dt className="mt-2 text-sm leading-snug text-cream/55">{h.label}</dt>
               </div>
-            </div>
-          </div>
-        )}
+            ))}
+          </dl>
+        </Container>
 
         {/* Body */}
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 mb-24">
-          <div className="grid lg:grid-cols-[2fr_1fr] gap-16 lg:gap-24">
-            <div className="space-y-14">
-              <div className="reveal">
-                <h2 className="text-xs font-medium tracking-widest uppercase text-white/25 mb-5">{ui.overview}</h2>
-                <p className="text-base text-white/55 leading-relaxed">{content.overview}</p>
+        <Container className="py-20 sm:py-28">
+          <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+            <aside className="lg:col-span-4">
+              <div className="space-y-6 rounded-3xl border border-cream/10 bg-panel p-7 lg:sticky lg:top-28">
+                {meta.map((m) => (
+                  <div key={m.label}>
+                    <p className="eyebrow text-cream/35">{m.label}</p>
+                    <p className="mt-1.5 text-[15px] text-cream/90">{m.value}</p>
+                  </div>
+                ))}
+                <div>
+                  <p className="eyebrow text-cream/35">{ui.stack}</p>
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {project.tags.map((tag) => (
+                      <li key={tag} className="rounded-md border border-cream/15 px-2.5 py-1 text-[13px] text-cream/75">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 border-b border-accent/50 pb-0.5 text-sm font-medium text-accent transition-colors hover:border-accent"
+                >
+                  {ui.visitSite} ↗
+                </a>
               </div>
-              {content.sections.map((s: { title: string; body: string }, i: number) => (
-                <div key={s.title} className={`reveal reveal-delay-${i + 1}`}>
-                  <h2 className="text-xs font-medium tracking-widest uppercase text-white/25 mb-5">{s.title}</h2>
-                  <p className="text-base text-white/55 leading-relaxed">{s.body}</p>
-                </div>
-              ))}
-            </div>
-            <div />
-          </div>
-        </div>
+            </aside>
 
-        {/* Extra images */}
-        {images.length > 0 && (
-          <div className="max-w-6xl mx-auto px-6 lg:px-8 mb-24">
-            <div className="grid md:grid-cols-2 gap-6">
-              {images.map((src, i) => (
-                <div key={i} className="reveal relative rounded-2xl overflow-hidden border border-white/[0.07] aspect-[4/3]">
-                  <Image src={src} alt={`${title} screenshot ${i + 1}`} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+            <div className="space-y-14 lg:col-span-7 lg:col-start-6">
+              <div >
+                <h2 className="eyebrow text-accent">{ui.overview}</h2>
+                <p className="mt-5 text-lg leading-relaxed text-cream/80 sm:text-xl">{c.overview}</p>
+              </div>
+              {c.sections.map((s, i) => (
+                <div key={s.title} className="border-t border-cream/10 pt-10">
+                  <div className="flex items-baseline gap-4">
+                    <span className="text-sm text-cream/35">{String(i + 1).padStart(2, "0")}</span>
+                    <h2 className="text-2xl font-medium tracking-tight text-cream">{s.title}</h2>
+                  </div>
+                  <p className="mt-4 text-base leading-relaxed text-cream/60">{s.body}</p>
                 </div>
               ))}
             </div>
           </div>
-        )}
+        </Container>
 
-        {/* Footer link */}
-        <div className="border-t border-white/[0.05] py-16">
-          <div className="max-w-6xl mx-auto px-6 lg:px-8">
-            <Link href="/#work" className="inline-flex items-center gap-3 text-sm text-white/40 hover:text-white/80 transition-colors">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-                <path d="M11.5 7H2.5M6.5 3L2.5 7L6.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              {ui.backToProjects}
-            </Link>
-          </div>
-        </div>
-
+        {/* Next project */}
+        <Link href={`/work/${next.slug}`} className="group block border-t border-cream/10">
+          <Container className="flex items-center justify-between gap-6 py-14 sm:py-20">
+            <div className="min-w-0">
+              <p className="eyebrow text-cream/40">{ui.next}</p>
+              <p
+                className="display mt-3 truncate uppercase text-cream transition-colors duration-500 group-hover:text-accent"
+                style={{ fontSize: "clamp(3rem, 11vw, 7.5rem)" }}
+              >
+                {next.title}
+              </p>
+            </div>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-cream/15 text-cream transition-all duration-500 group-hover:border-accent group-hover:bg-accent group-hover:text-ink sm:h-20 sm:w-20">
+              <svg width="20" height="20" viewBox="0 0 14 14" fill="none" aria-hidden className="transition-transform duration-500 group-hover:-rotate-45"><path d="M2.5 7H11.5M7.5 3L11.5 7L7.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </span>
+          </Container>
+        </Link>
       </main>
       <Footer />
     </div>

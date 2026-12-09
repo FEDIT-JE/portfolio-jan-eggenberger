@@ -1,34 +1,55 @@
-import type { Metadata } from "next";
-import { Inter, Source_Code_Pro } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, Newsreader } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/LanguageContext";
-import { ScrollReveal } from "@/components/portfolio/ScrollReveal";
+import { ScrollFX } from "@/components/portfolio/ScrollFX";
+import { Analytics } from "@vercel/analytics/react";
+import { person, siteUrl } from "@/lib/data";
+import { JsonLdString, personJsonLd, seo } from "@/lib/seo";
 
-const inter = Inter({
-  variable: "--font-inter",
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
+  style: ["italic"],
   display: "swap",
 });
 
-const sourceCodePro = Source_Code_Pro({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
+export const viewport: Viewport = {
+  themeColor: "#0b0b0c",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jan-eggenberger.com"),
-  title: "Jan Eggenberger",
-  description:
-    "Software engineer from Switzerland crafting clean .NET systems by day and full-stack products with Next.js and Supabase by night.",
+  metadataBase: new URL(siteUrl),
+  title: { default: seo.title, template: "%s | Jan Eggenberger" },
+  description: seo.description,
+  keywords: seo.keywords,
+  applicationName: person.name,
+  authors: [{ name: person.name, url: siteUrl }],
+  creator: person.name,
+  publisher: person.name,
+  category: "technology",
+  alternates: { canonical: "/" },
+  formatDetection: { telephone: false, address: false, email: false },
   openGraph: {
-    title: "Jan Eggenberger",
-    description:
-      "Software engineer from Switzerland crafting clean .NET systems by day and full-stack products with Next.js and Supabase by night.",
-    url: "https://jan-eggenberger.com",
-    siteName: "Jan Eggenberger",
-    locale: "en_US",
-    type: "website",
+    title: seo.title,
+    description: seo.description,
+    url: siteUrl,
+    siteName: person.name,
+    locale: "de_CH",
+    alternateLocale: ["en_US"],
+    type: "profile",
+    firstName: "Jan",
+    lastName: "Eggenberger",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: seo.title,
+    description: seo.description,
   },
   robots: {
     index: true,
@@ -43,18 +64,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${sourceCodePro.variable}`} style={{ background: "#0B0F1A", colorScheme: "dark" }}>
-      <body className="bg-[#0B0F1A] text-white antialiased">
+    <html lang="de-CH" className={`${archivo.variable} ${newsreader.variable}`}>
+      <body className="bg-ink text-cream antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JsonLdString(personJsonLd()) }}
+        />
         <LanguageProvider>
-          <ScrollReveal />
+          <ScrollFX />
           {children}
         </LanguageProvider>
+        <Analytics />
       </body>
     </html>
   );
