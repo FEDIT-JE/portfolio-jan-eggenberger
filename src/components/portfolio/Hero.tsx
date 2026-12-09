@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslation } from "@/lib/LanguageContext";
 import { person, projects } from "@/lib/data";
+
+// Width of "PORTFOLIO" at font-size 290 in the condensed cut; refined on the client
+const WORD_WIDTH = 1188;
 
 export function Hero() {
   const { t } = useTranslation();
@@ -12,6 +16,19 @@ export function Hero() {
   // Vocational trainer since August 2022
   const trainerYears = now.getFullYear() - 2022 - (now.getMonth() < 7 ? 1 : 0);
   const stats = [`${years}`, `${projects.length}`, `${trainerYears}`];
+
+  // The word fills its box exactly: the viewBox takes the measured text width,
+  // so no browser has to squeeze the glyphs itself.
+  const wordRef = useRef<SVGTextElement>(null);
+  const [wordWidth, setWordWidth] = useState(WORD_WIDTH);
+  useEffect(() => {
+    const measure = () => {
+      const w = wordRef.current?.getComputedTextLength();
+      if (w && Number.isFinite(w) && w > 0) setWordWidth(Math.round(w));
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+  }, []);
 
   const intro = (
     <>
@@ -37,10 +54,6 @@ export function Hero() {
     <section data-hero className="relative isolate overflow-hidden">
       {/* Poster: word, cut-out portrait in front of it, name on top */}
       <div className="relative mx-auto overflow-hidden h-[100svh] max-h-[58rem] min-h-[36rem] max-w-[110rem] lg:max-h-[64rem] lg:min-h-[44rem]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-0 h-[55%] w-[120%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,122,48,0.22),transparent_62%)]"
-        />
         {/* The word is an SVG so it stretches to the full height of the poster */}
         <div
           aria-hidden
@@ -48,7 +61,7 @@ export function Hero() {
         >
           <div data-hero-word className="h-full w-full">
             <svg
-              viewBox="0 0 1000 200"
+              viewBox={`0 0 ${wordWidth} 200`}
               preserveAspectRatio="none"
               className="h-full w-full overflow-visible opacity-0 animate-[wordUp_1.4s_cubic-bezier(0.16,1,0.3,1)_0.05s_forwards]"
             >
@@ -69,14 +82,14 @@ export function Hero() {
                 x="0"
                 y="200"
                 fontSize="290"
-                textLength="1000"
-                lengthAdjust="spacingAndGlyphs"
+                ref={wordRef}
                 fill="url(#hero-word)"
                 stroke="url(#hero-edge)"
                 strokeWidth="1.5"
                 vectorEffect="non-scaling-stroke"
                 paintOrder="stroke"
                 className="giant-word"
+                style={{ fontStretch: "62%", fontWeight: 800 }}
               >
                 PORTFOLIO
               </text>
@@ -108,7 +121,7 @@ export function Hero() {
         />
 
         {/* Name */}
-        <div className="absolute inset-x-5 bottom-7 sm:inset-x-8 lg:inset-x-auto lg:bottom-20 lg:left-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:max-w-[38rem]">
+        <div className="absolute inset-x-5 bottom-7 sm:inset-x-8 lg:inset-x-auto lg:bottom-20 lg:left-[max(2.5rem,calc((100%-80rem)/2+2.5rem))] lg:max-w-[38rem]">
           <div data-hero-copy>
             <p className="text-sm font-medium uppercase tracking-[0.08em] text-cream/70 sm:text-base">{h.hello}</p>
             <h1 className="display mt-2 uppercase text-cream" style={{ fontSize: "clamp(3.6rem, 16.5vw, 8rem)" }}>

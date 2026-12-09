@@ -18,22 +18,12 @@ const sections = ["work", "expertise", "journey", "contact"];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const { locale, setLocale, t } = useTranslation();
 
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      // Step aside while reading down, come back on the way up
-      if (Math.abs(y - last) > 6) {
-        setHidden(y > last && y > 480);
-        last = y;
-      }
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -77,9 +67,7 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 transition-transform duration-500 ease-out sm:pt-4 ${
-          hidden && !menuOpen ? "-translate-y-[130%]" : "translate-y-0"
-        }`}
+        className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:pt-4"
       >
         <nav
           aria-label="Main"
