@@ -4,7 +4,6 @@ import { Marquee } from "@/components/portfolio/Marquee";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
 import { ExpertiseSection } from "@/components/portfolio/ExpertiseSection";
 import { JourneySection } from "@/components/portfolio/JourneySection";
-import { PhotoSection } from "@/components/portfolio/PhotoSection";
 import { CTA } from "@/components/portfolio/CTA";
 import { Footer } from "@/components/portfolio/Footer";
 
@@ -18,7 +17,6 @@ export default function Home() {
         <ProjectsSection />
         <ExpertiseSection />
         <JourneySection />
-        <PhotoSection />
         <CTA />
       </main>
       <Footer />

@@ -5,30 +5,54 @@ import Link from "next/link";
 import { useTranslation } from "@/lib/LanguageContext";
 import { social } from "@/lib/data";
 
-export function Monogram({ className = "h-9 w-9" }: { className?: string }) {
+/** Typographic wordmark, set in the same condensed cut as the headlines. */
+export function Wordmark({ className = "text-[1.4rem]" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" className={`${className} shrink-0`} aria-hidden>
-      <rect width="40" height="40" rx="11" fill="#ff7a30" />
-      <g fill="none" stroke="#0b0b0c" strokeWidth="3.6" strokeLinecap="square">
-        {/* J */}
-        <path d="M17.5 11v12.5a4.75 4.75 0 0 1-9.5 0" strokeLinecap="butt" />
-        {/* E */}
-        <path d="M23.5 11v18M25 11h6.5M25 20h4.5M25 29h6.5" />
-      </g>
-    </svg>
+    <span className={`display whitespace-nowrap uppercase leading-none ${className}`}>
+      <span className="text-cream">Jan</span> <span className="text-cream/45">Eggenberger</span>
+    </span>
   );
 }
 
+const sections = ["work", "expertise", "journey", "contact"];
+
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [active, setActive] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const { locale, setLocale, t } = useTranslation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      // Step aside while reading down, come back on the way up
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 480);
+        last = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const els = sections.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setActive(e.target.id);
+          else setActive((cur) => (cur === e.target.id ? "" : cur));
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -42,36 +66,40 @@ export function Navbar() {
   }, [menuOpen]);
 
   const navLinks = [
-    { label: t.nav.work, href: "/#work" },
-    { label: t.nav.expertise, href: "/#expertise" },
-    { label: t.nav.journey, href: "/#journey" },
-    { label: t.nav.contact, href: "/#contact" },
+    { id: "work", label: t.nav.work, href: "/#work" },
+    { id: "expertise", label: t.nav.expertise, href: "/#expertise" },
+    { id: "journey", label: t.nav.journey, href: "/#journey" },
+    { id: "contact", label: t.nav.contact, href: "/#contact" },
   ];
 
   const toggleLocale = () => setLocale(locale === "de" ? "en" : "de");
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+      <header
+        className={`fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 transition-transform duration-500 ease-out sm:pt-4 ${
+          hidden && !menuOpen ? "-translate-y-[130%]" : "translate-y-0"
+        }`}
+      >
         <nav
           aria-label="Main"
-          className={`mx-auto flex h-14 max-w-7xl items-center justify-between rounded-full border pl-2.5 pr-2.5 transition-all duration-500 ease-out ${
-            scrolled || menuOpen
-              ? "border-cream/10 bg-ink/70 shadow-[0_10px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl"
-              : "border-transparent bg-transparent"
+          className={`flex h-12 w-full items-center justify-between gap-1 rounded-full border border-cream/10 pl-5 pr-1.5 backdrop-blur-xl transition-colors duration-500 md:w-auto md:justify-start md:gap-2 ${
+            scrolled || menuOpen ? "bg-ink/80 shadow-[0_10px_40px_rgba(0,0,0,0.5)]" : "bg-ink/45"
           }`}
         >
-          <Link href="/" className="flex items-center gap-3 pr-2" onClick={() => setMenuOpen(false)}>
-            <Monogram />
-            <span className="text-sm font-medium tracking-tight text-cream/90">Jan Eggenberger</span>
+          <Link href="/" aria-label="Jan Eggenberger" className="flex h-full items-center md:pr-3" onClick={() => setMenuOpen(false)}>
+            <Wordmark />
           </Link>
 
-          <ul className="hidden items-center gap-1 rounded-full border border-cream/10 bg-cream/[0.04] p-1 md:flex">
+          <ul className="hidden items-center md:flex">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="block rounded-full px-4 py-1.5 text-[13px] text-cream/60 transition-colors duration-200 hover:bg-cream/10 hover:text-cream"
+                  aria-current={active === link.id ? "true" : undefined}
+                  className={`block rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 hover:text-cream ${
+                    active === link.id ? "bg-cream/10 text-cream" : "text-cream/60"
+                  }`}
                 >
                   {link.label}
                 </Link>
@@ -79,17 +107,17 @@ export function Navbar() {
             ))}
           </ul>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 md:ml-1 md:border-l md:border-cream/10 md:pl-2">
             <button
               onClick={toggleLocale}
               aria-label={t.nav.switchTo}
-              className="hidden h-9 rounded-full border border-cream/10 px-3.5 text-xs font-medium text-cream/60 transition-colors hover:border-cream/25 hover:text-cream md:block"
+              className="hidden h-9 rounded-full px-3 text-xs font-medium text-cream/60 transition-colors hover:text-cream md:block"
             >
               {locale === "de" ? "EN" : "DE"}
             </button>
             <Link
               href="/resume"
-              className="hidden h-9 items-center rounded-full bg-cream px-4 text-[13px] font-medium text-ink transition-colors hover:bg-accent sm:inline-flex"
+              className="hidden h-9 items-center rounded-full bg-cream px-4 text-[13px] font-medium text-ink transition-colors hover:bg-accent md:inline-flex"
             >
               {t.nav.resume}
             </Link>
@@ -97,7 +125,7 @@ export function Navbar() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={t.nav.menu}
               aria-expanded={menuOpen}
-              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full border border-cream/15 md:hidden"
+              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full bg-cream/10 md:hidden"
             >
               <span className={`block h-px w-4 bg-cream transition-transform duration-300 ${menuOpen ? "translate-y-[3px] rotate-45" : ""}`} />
               <span className={`block h-px w-4 bg-cream transition-transform duration-300 ${menuOpen ? "-translate-y-[3px] -rotate-45" : ""}`} />

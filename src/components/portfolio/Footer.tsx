@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTranslation } from "@/lib/LanguageContext";
 import { projects, social } from "@/lib/data";
 import { Container } from "./Container";
-import { Monogram } from "./Navbar";
+import { Wordmark } from "./Navbar";
 
 export function Footer() {
   const { t } = useTranslation();
@@ -15,9 +15,8 @@ export function Footer() {
       <Container>
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <Link href="/" className="flex items-center gap-3">
-              <Monogram className="h-10 w-10" />
-              <span className="text-base font-medium text-cream">Jan Eggenberger</span>
+            <Link href="/" aria-label="Jan Eggenberger" className="inline-block">
+              <Wordmark className="text-3xl" />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream/45">{t.footer.tagline}</p>
           </div>

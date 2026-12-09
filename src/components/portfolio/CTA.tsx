@@ -40,11 +40,12 @@ export function CTA() {
     "w-full rounded-xl border border-cream/10 bg-cream/[0.04] px-4 py-3.5 text-base text-cream placeholder-cream/25 transition-colors duration-200 focus:border-accent/70 focus:bg-cream/[0.06] focus:outline-none sm:text-sm";
   const labelClass = "mb-2 block text-sm text-cream/60";
 
-  const rows = [
-    { label: t.cta.emailLabel, value: person.email, href: `mailto:${person.email}` },
-    { label: t.cta.locationLabel, value: t.hero.location },
-    ...social.slice(0, 3).map((s) => ({ label: s.name, value: s.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), href: s.href })),
-  ];
+  const handles: Record<string, string> = {
+    GitHub: "FEDIT-JE",
+    LinkedIn: "Jan Eggenberger",
+    Instagram: "@jan.eggenberger",
+  };
+  const links = social.filter((s) => handles[s.name]);
 
   return (
     <section id="contact" data-parallax-host className="relative overflow-hidden border-t border-cream/10 py-20 sm:py-28 lg:py-36">
@@ -52,7 +53,7 @@ export function CTA() {
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
             <p className="eyebrow flex items-center gap-3 text-cream/45">
-              <span className="text-accent">05</span>
+              <span className="text-accent">04</span>
               {t.cta.label}
             </p>
             <h2
@@ -60,37 +61,41 @@ export function CTA() {
               style={{ fontSize: "clamp(3.4rem, 13vw, 8rem)" }}
             >
               {t.cta.heading}{" "}
-              <span className="serif-italic normal-case text-accent">{t.cta.headingAccent}</span>
+              <span className="text-accent">{t.cta.headingAccent}</span>
             </h2>
             <p className="mt-7 max-w-md text-base leading-relaxed text-cream/55">{t.cta.text}</p>
 
-            <ul className="mt-10 divide-y divide-cream/10 border-y border-cream/10">
-              {rows.map((r, i) => {
-                const inner = (
-                  <>
-                    <span className="text-sm text-cream/45">{r.label}</span>
-                    <span className="truncate text-sm text-cream/85 transition-colors group-hover:text-accent sm:text-base">
-                      {r.value}
-                      {"href" in r && r.href?.startsWith("http") && <span aria-hidden className="ml-2 text-cream/30">↗</span>}
+            <div className="mt-10">
+              <p className="eyebrow text-cream/40">{t.cta.emailLabel}</p>
+              <a
+                href={`mailto:${person.email}`}
+                className="group mt-3 inline-flex max-w-full items-baseline gap-3 text-cream transition-colors hover:text-accent"
+              >
+                <span className="truncate border-b border-cream/25 pb-1 text-2xl font-medium tracking-[-0.02em] transition-colors group-hover:border-accent sm:text-[2rem]">
+                  {person.email}
+                </span>
+                <span aria-hidden className="text-xl text-cream/35 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-accent">→</span>
+              </a>
+              <p className="mt-4 text-sm text-cream/45">{t.hero.location}</p>
+            </div>
+
+            <ul className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {links.map((l) => (
+                <li key={l.name}>
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex h-full items-center justify-between gap-3 rounded-2xl border border-cream/10 px-5 py-4 transition-colors duration-300 hover:border-accent/60 hover:bg-cream/[0.03] sm:flex-col sm:items-start sm:justify-start sm:gap-6"
+                  >
+                    <span className="flex w-full items-center justify-between text-sm font-medium text-cream">
+                      {l.name}
+                      <span aria-hidden className="hidden text-cream/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent sm:inline">↗</span>
                     </span>
-                  </>
-                );
-                return (
-                  <li key={r.label} >
-                    {"href" in r && r.href ? (
-                      <a
-                        href={r.href}
-                        {...(r.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="group flex items-center justify-between gap-6 py-4"
-                      >
-                        {inner}
-                      </a>
-                    ) : (
-                      <div className="flex items-center justify-between gap-6 py-4">{inner}</div>
-                    )}
-                  </li>
-                );
-              })}
+                    <span className="shrink-0 truncate text-sm text-cream/45 sm:max-w-full">{handles[l.name]}</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 

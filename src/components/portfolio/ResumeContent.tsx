@@ -47,7 +47,7 @@ export function ResumeContent() {
               >
                 Jan Eggenberger
               </h1>
-              <p className="serif-italic mt-3 text-2xl text-cream/70">{p.role}</p>
+              <p className="mt-4 text-sm font-medium uppercase tracking-[0.08em] text-accent sm:text-base">{p.role}</p>
             </div>
           </header>
 

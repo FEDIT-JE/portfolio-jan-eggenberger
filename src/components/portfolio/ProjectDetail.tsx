@@ -50,7 +50,7 @@ export function ProjectDetail({ slug }: { slug: ProjectSlug }) {
                 >
                   {project.title}
                 </h1>
-                <p className="serif-italic mt-6 max-w-2xl text-2xl leading-snug text-cream/75 sm:text-3xl">
+                <p className="mt-6 max-w-2xl text-xl font-medium leading-snug tracking-[-0.01em] text-cream/75 sm:text-2xl">
                   {c.tagline}
                 </p>
               </div>

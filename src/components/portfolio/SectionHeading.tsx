@@ -22,7 +22,7 @@ export function SectionHeading({ index, label, heading, accent, intro, className
         style={{ fontSize: "clamp(2.1rem, 5.4vw, 4rem)", lineHeight: 1.02 }}
       >
         {heading}{" "}
-        {accent && <span className="serif-italic text-accent">{accent}</span>}
+        {accent && <span className="accent-type text-accent">{accent}</span>}
       </Tag>
       {intro && (
         <p className="mt-6 max-w-xl text-base leading-relaxed text-cream/55 sm:text-lg">

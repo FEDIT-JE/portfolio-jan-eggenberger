@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Newsreader } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/LanguageContext";
 import { ScrollFX } from "@/components/portfolio/ScrollFX";
@@ -8,15 +8,8 @@ import { person, siteUrl } from "@/lib/data";
 import { JsonLdString, personJsonLd, seo } from "@/lib/seo";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["italic"],
-  display: "swap",
-});
-
 export const viewport: Viewport = {
-  themeColor: "#0b0b0c",
+  themeColor: "#252525",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -66,7 +59,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de-CH" className={`${archivo.variable} ${newsreader.variable}`}>
+    <html lang="de-CH" className={archivo.variable}>
       <body className="bg-ink text-cream antialiased">
         <script
           type="application/ld+json"

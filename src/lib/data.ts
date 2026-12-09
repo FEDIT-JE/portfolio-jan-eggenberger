@@ -16,7 +16,7 @@ export const person = {
 export const social = [
   { name: "GitHub", href: "https://github.com/FEDIT-JE" },
   { name: "LinkedIn", href: "https://www.linkedin.com/in/jan-eggenberger-903517179" },
-  { name: "Instagram", href: "https://www.instagram.com/jxn.visualzz" },
+  { name: "Instagram", href: "https://www.instagram.com/jan.eggenberger" },
   { name: "Email", href: "mailto:jan@eggenberger.biz" },
 ];
 

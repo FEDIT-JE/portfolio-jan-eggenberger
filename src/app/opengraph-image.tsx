@@ -17,7 +17,7 @@ export default async function Image() {
           width: "100%",
           height: "100%",
           display: "flex",
-          background: "#0b0b0c",
+          background: "#252525",
           color: "#f2eee6",
           padding: 64,
           position: "relative",

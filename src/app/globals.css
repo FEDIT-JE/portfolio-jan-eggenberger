@@ -1,14 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0b0b0c;
-  --color-panel: #131314;
-  --color-raised: #1a1a1c;
+  --color-ink: #252525;
+  --color-panel: #2c2c2c;
+  --color-raised: #333333;
   --color-cream: #f2eee6;
   --color-accent: #ff7a30;
   --color-accent-deep: #c2410c;
   --font-sans: var(--font-archivo), system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
   --font-mono: var(--font-archivo), system-ui, sans-serif;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -120,11 +119,12 @@
     line-height: 0.9;
   }
 
-  .serif-italic {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.015em;
+  /* Accent words inside headings: condensed caps instead of a second typeface */
+  .accent-type {
+    font-stretch: 62%;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: uppercase;
   }
 
   .eyebrow {
@@ -140,12 +140,26 @@
   .giant-word {
     font-stretch: 62%;
     font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 0.8;
-    background: linear-gradient(180deg, var(--color-accent) 0%, var(--color-accent-deep) 45%, rgba(194, 65, 12, 0) 92%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
     user-select: none;
   }
+}
+
+/* Hero depth on scroll: ScrollFX writes --hp (0 → 1) on [data-hero] */
+[data-hero-word] {
+  transform-origin: top;
+  transform: translate3d(0, calc(var(--hp, 0) * -6%), 0) scaleY(calc(1 + var(--hp, 0) * 0.3));
+  will-change: transform;
+}
+[data-hero-cut] {
+  transform-origin: bottom;
+  transform: translate3d(0, calc(var(--hp, 0) * 7%), 0) scale(calc(1 + var(--hp, 0) * 0.07));
+  will-change: transform;
+}
+[data-hero-copy] {
+  transform: translate3d(0, calc(var(--hp, 0) * -90px), 0);
+  opacity: calc(1 - var(--hp, 0) * 1.7);
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-word], [data-hero-cut], [data-hero-copy] { transform: none !important; opacity: 1 !important; }
 }

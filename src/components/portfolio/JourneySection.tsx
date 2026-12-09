@@ -92,7 +92,7 @@ export function JourneySection() {
             </ol>
           </div>
           <figure className="flex flex-col justify-between bg-accent p-7 text-ink sm:p-10">
-            <blockquote className="serif-italic text-2xl leading-snug sm:text-[1.65rem]">«{j.quote}»</blockquote>
+            <blockquote className="text-xl font-medium leading-snug tracking-[-0.01em] sm:text-2xl">«{j.quote}»</blockquote>
             <figcaption className="mt-8 text-sm">
               <span className="font-medium">Armend Mustafa</span>
               <br />

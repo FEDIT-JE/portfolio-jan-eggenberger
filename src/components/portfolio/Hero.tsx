@@ -13,69 +13,116 @@ export function Hero() {
   const trainerYears = now.getFullYear() - 2022 - (now.getMonth() < 7 ? 1 : 0);
   const stats = [`${years}`, `${projects.length}`, `${trainerYears}`];
 
-  return (
-    <section data-parallax-host className="relative isolate overflow-hidden">
-      {/* Giant word, stretched tall so it fades out behind portrait and copy */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[4.5rem] -z-10 flex justify-center sm:top-20">
-        <div data-parallax="-0.16">
-          <span
-            className="giant-word block origin-top whitespace-nowrap opacity-0 animate-[wordUp_1.4s_cubic-bezier(0.16,1,0.3,1)_0.05s_forwards]"
-            style={{ fontSize: "clamp(6.5rem, 25.5vw, 31rem)", scale: "1 1.9" }}
-          >
-            PORTFOLIO
-          </span>
-        </div>
+  const intro = (
+    <>
+      <p className="max-w-lg text-base leading-relaxed text-cream/80 sm:text-lg">{h.subtext}</p>
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <a
+          href="#work"
+          className="inline-flex h-12 items-center rounded-full bg-cream px-7 text-sm font-medium text-ink transition-colors duration-300 hover:bg-accent"
+        >
+          {h.cta1}
+        </a>
+        <a
+          href="#contact"
+          className="inline-flex h-12 items-center rounded-full border border-cream/20 px-7 text-sm font-medium text-cream/90 transition-colors duration-300 hover:border-cream/50"
+        >
+          {h.cta2}
+        </a>
       </div>
+    </>
+  );
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-end gap-x-10 gap-y-12 px-5 pb-16 pt-[42vw] sm:px-8 sm:pt-[30vw] lg:grid-cols-12 lg:px-10 lg:pb-24 lg:pt-[19vw]">
-        {/* Copy */}
-        <div className="order-2 lg:order-1 lg:col-span-6 lg:pb-6">
-          <p className="serif-italic text-3xl text-cream/90 sm:text-4xl lg:text-5xl">{h.hello}</p>
-          <h1 className="display mt-2 uppercase text-cream" style={{ fontSize: "clamp(3.7rem, 16vw, 8rem)" }}>
-            Jan
-            <br />
-            Eggenberger
-          </h1>
-          <p className="mt-6 text-sm font-medium uppercase tracking-[0.08em] text-accent sm:text-base">{h.role}</p>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-cream/65 sm:text-lg">{h.subtext}</p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a
-              href="#work"
-              className="inline-flex h-12 items-center rounded-full bg-cream px-7 text-sm font-medium text-ink transition-colors duration-300 hover:bg-accent"
+  return (
+    <section data-hero className="relative isolate overflow-hidden">
+      {/* Poster: word, cut-out portrait in front of it, name on top */}
+      <div className="relative mx-auto overflow-hidden h-[100svh] max-h-[58rem] min-h-[36rem] max-w-[110rem] lg:max-h-[64rem] lg:min-h-[44rem]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-0 h-[55%] w-[120%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,122,48,0.22),transparent_62%)]"
+        />
+        {/* The word is an SVG so it stretches to the full height of the poster */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-3 top-[5.25rem] h-[42%] sm:inset-x-6 lg:top-24 lg:h-[76%]"
+        >
+          <div data-hero-word className="h-full w-full">
+            <svg
+              viewBox="0 0 1000 200"
+              preserveAspectRatio="none"
+              className="h-full w-full overflow-visible opacity-0 animate-[wordUp_1.4s_cubic-bezier(0.16,1,0.3,1)_0.05s_forwards]"
             >
-              {h.cta1}
-            </a>
-            <a
-              href="#contact"
-              className="inline-flex h-12 items-center rounded-full border border-cream/20 px-7 text-sm font-medium text-cream/90 transition-colors duration-300 hover:border-cream/50"
-            >
-              {h.cta2}
-            </a>
+              <defs>
+                <linearGradient id="hero-word" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#ff7a30" />
+                  <stop offset="0.2" stopColor="#e4571a" />
+                  <stop offset="0.44" stopColor="#7c2f11" />
+                  <stop offset="0.84" stopColor="#252525" />
+                </linearGradient>
+                <linearGradient id="hero-edge" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#ffc59e" stopOpacity="0.9" />
+                  <stop offset="0.3" stopColor="#ff7a30" stopOpacity="0.55" />
+                  <stop offset="0.62" stopColor="#ff7a30" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <text
+                x="0"
+                y="200"
+                fontSize="290"
+                textLength="1000"
+                lengthAdjust="spacingAndGlyphs"
+                fill="url(#hero-word)"
+                stroke="url(#hero-edge)"
+                strokeWidth="1.5"
+                vectorEffect="non-scaling-stroke"
+                paintOrder="stroke"
+                className="giant-word"
+              >
+                PORTFOLIO
+              </text>
+            </svg>
           </div>
         </div>
 
         {/* Portrait */}
-        <div className="order-1 mx-auto w-[min(72vw,21rem)] lg:order-2 lg:col-span-5 lg:col-start-8 lg:w-full">
-          <div data-parallax="0.07">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] opacity-0 animate-[fadeUp_1.1s_cubic-bezier(0.16,1,0.3,1)_0.2s_forwards] sm:rounded-[2.25rem]">
+        <div className="pointer-events-none absolute bottom-[13%] left-1/2 aspect-square w-[min(100vw,30rem)] -translate-x-1/2 lg:bottom-0 lg:left-auto lg:right-[3%] lg:h-[84%] lg:w-auto lg:translate-x-0">
+          <div data-hero-cut className="h-full w-full">
+            <div className="relative h-full w-full opacity-0 animate-[fadeUp_1.2s_cubic-bezier(0.16,1,0.3,1)_0.25s_forwards]">
               <Image
-                src={person.avatar}
+                src="/images/avatar-cutout.webp"
                 alt="Jan Eggenberger, Software Engineer"
                 fill
                 priority
                 quality={95}
-                sizes="(max-width: 1024px) 72vw, 480px"
-                className="object-cover object-[50%_18%]"
+                sizes="(max-width: 1024px) 100vw, 800px"
+                className="object-contain object-bottom"
               />
-              <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/85 to-transparent" />
-              <div className="absolute inset-x-5 bottom-5 flex items-end justify-between text-xs text-cream/75 sm:text-sm">
-                <span>{h.location}</span>
-                <span>{h.since}</span>
-              </div>
             </div>
           </div>
         </div>
+
+        {/* Ground the portrait in the page colour */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-ink from-40% to-transparent lg:h-44 lg:from-0%"
+        />
+
+        {/* Name */}
+        <div className="absolute inset-x-5 bottom-7 sm:inset-x-8 lg:inset-x-auto lg:bottom-20 lg:left-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:max-w-[38rem]">
+          <div data-hero-copy>
+            <p className="text-sm font-medium uppercase tracking-[0.08em] text-cream/70 sm:text-base">{h.hello}</p>
+            <h1 className="display mt-2 uppercase text-cream" style={{ fontSize: "clamp(3.6rem, 16.5vw, 8rem)" }}>
+              Jan
+              <br />
+              Eggenberger
+            </h1>
+            <p className="mt-4 text-sm font-medium uppercase tracking-[0.08em] text-accent sm:text-base">{h.role}</p>
+            <div className="mt-5 hidden lg:block">{intro}</div>
+          </div>
+        </div>
       </div>
+
+      <div className="px-5 pb-14 pt-2 sm:px-8 lg:hidden">{intro}</div>
 
       {/* Numbers */}
       <div className="border-t border-cream/10">

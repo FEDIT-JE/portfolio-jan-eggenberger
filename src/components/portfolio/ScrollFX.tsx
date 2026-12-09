@@ -41,6 +41,11 @@ export function ScrollFX() {
       if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
 
       if (reduce) return;
+      const hero = document.querySelector<HTMLElement>("[data-hero]");
+      if (hero) {
+        const hp = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
+        hero.style.setProperty("--hp", hp.toFixed(3));
+      }
       document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
         const speed = parseFloat(el.dataset.parallax || "0");
         const host = (el.closest("[data-parallax-host]") as HTMLElement | null) ?? el.parentElement ?? el;
