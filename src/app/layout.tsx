@@ -27,6 +27,8 @@ export const metadata: Metadata = {
   publisher: person.name,
   category: "technology",
   alternates: { canonical: "/" },
+  // Search Console: set GOOGLE_SITE_VERIFICATION to the token of the HTML-tag method
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   formatDetection: { telephone: false, address: false, email: false },
   openGraph: {
     title: seo.title,
